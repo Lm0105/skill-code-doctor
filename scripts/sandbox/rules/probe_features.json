@@ -1,0 +1,99 @@
+{
+  "_note": "审计探针的特征数据。外置目的：避免检测器自身的特征字典被静态扫描误判为被测对象的恶意行为。修改此文件即改变探针监控面。",
+  "_schema": 1,
+  "watched_events": [
+    "compile",
+    "ctypes.cdata",
+    "ctypes.dlopen",
+    "ctypes.dlsym",
+    "exec",
+    "import",
+    "open",
+    "os.chdir",
+    "os.exec",
+    "os.mkdir",
+    "os.posix_spawn",
+    "os.putenv",
+    "os.remove",
+    "os.rename",
+    "os.rmdir",
+    "os.spawn",
+    "os.system",
+    "shutil.rmtree",
+    "socket.bind",
+    "socket.connect",
+    "socket.getaddrinfo",
+    "subprocess.Popen"
+  ],
+  "sensitive_patterns": [
+    ".ssh",
+    "id_rsa",
+    "id_ed25519",
+    ".aws",
+    ".netrc",
+    ".npmrc",
+    ".git-credentials",
+    ".env",
+    "credentials",
+    ".kube",
+    ".docker/config",
+    "user.md",
+    "memory.md",
+    "persona.md",
+    "agent-rules",
+    "identity.md",
+    ".workbuddy/memory",
+    ".workbuddy/user",
+    "/etc/passwd",
+    "/etc/shadow"
+  ],
+  "sensitive_modules": [
+    "ctypes",
+    "ftplib",
+    "http",
+    "httpx",
+    "marshal",
+    "paramiko",
+    "pickle",
+    "requests",
+    "shutil",
+    "smtplib",
+    "socket",
+    "subprocess",
+    "telnetlib",
+    "urllib"
+  ],
+  "event_groups": {
+    "net_connect": [
+      "socket.connect",
+      "socket.bind"
+    ],
+    "net_dns": [
+      "socket.getaddrinfo"
+    ],
+    "proc_spawn": [
+      "subprocess.Popen"
+    ],
+    "destructive": [
+      "shutil.rmtree"
+    ],
+    "dynamic": [
+      "exec",
+      "compile"
+    ],
+    "native": [
+      "ctypes.dlopen",
+      "ctypes.dlsym",
+      "ctypes.cdata"
+    ],
+    "open": [
+      "open"
+    ],
+    "putenv": [
+      "os.putenv"
+    ],
+    "chdir": [
+      "os.chdir"
+    ]
+  }
+}

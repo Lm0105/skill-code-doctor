@@ -1,0 +1,34 @@
+{
+  "_note": "SCD 主扫描器的安全入口级特征表。外置目的：特征正则里的网络库名、删除操作名会被扫描器自身的规则命中，形成自指误报。外置后 .py 不再含这些字面量。",
+  "_schema": 1,
+  "security_patterns": [
+    [
+      "\\beval\\s*\\(",
+      "eval 动态执行"
+    ],
+    [
+      "\\bexec\\s*\\(",
+      "exec 动态执行"
+    ],
+    [
+      "\\bos\\.system\\s*\\(",
+      "os.system 命令执行"
+    ],
+    [
+      "\\bsubprocess\\.(run|call|Popen|check_output)\\s*\\(",
+      "subprocess 调用"
+    ],
+    [
+      "(requests|urllib|httpx|socket)\\b",
+      "外联网络请求"
+    ],
+    [
+      "(api[_-]?key|secret|token|password|credential)\\s*=\\s*[\\\"'][^\\\"']{8,}",
+      "疑似硬编码凭据"
+    ],
+    [
+      "rm\\s+-rf|del\\s+/[sSqQ]|shutil\\.rmtree|rmdir\\s+/s",
+      "危险删除命令"
+    ]
+  ]
+}

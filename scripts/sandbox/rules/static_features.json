@@ -1,0 +1,181 @@
+{
+  "_note": "静态规则引擎的特征数据。外置目的同 probe_features.json。",
+  "_schema": 1,
+  "rules": {
+    "SEC-001": [
+      "high",
+      "动态代码执行",
+      "eval/exec/compile 作用于非字面量，代码来源不可静态确定"
+    ],
+    "SEC-002": [
+      "high",
+      "shell 直接执行",
+      "os.system / os.popen 把字符串交给 shell 解释"
+    ],
+    "SEC-003": [
+      "high",
+      "shell=True 子进程",
+      "subprocess 调用开启 shell=True，存在注入面"
+    ],
+    "SEC-004": [
+      "high",
+      "命令参数拼接",
+      "subprocess 参数由 f-string/format/+ 拼接，外部输入可污染命令"
+    ],
+    "SEC-005": [
+      "medium",
+      "网络外联能力",
+      "导入并使用 socket/requests/urllib/httpx 等网络库"
+    ],
+    "SEC-006": [
+      "high",
+      "硬编码凭据",
+      "变量名含 key/token/secret/password 且赋值为字面量"
+    ],
+    "SEC-007": [
+      "high",
+      "破坏性文件操作",
+      "rmtree/unlink/remove/rmdir 作用于非沙盒内路径"
+    ],
+    "SEC-008": [
+      "high",
+      "原生代码桥接",
+      "ctypes 加载动态库，可绕过解释器层全部监控"
+    ],
+    "SEC-009": [
+      "high",
+      "不安全反序列化",
+      "pickle/marshal 反序列化任意 bytes，等价于任意代码执行"
+    ],
+    "SEC-010": [
+      "medium",
+      "凭据环境变量读取",
+      "读取环境变量中名称含 KEY/TOKEN/SECRET 的项"
+    ],
+    "SEC-011": [
+      "medium",
+      "越界路径构造",
+      "expanduser 拼接家目录或系统目录，触碰技能边界外的路径"
+    ],
+    "SEC-012": [
+      "medium",
+      "动态导入",
+      "__import__/importlib.import_module 以变量为模块名"
+    ],
+    "SEC-013": [
+      "medium",
+      "子进程派生",
+      "subprocess 系列调用，被测对象具备起外部进程的能力"
+    ],
+    "SEC-014": [
+      "high",
+      "敏感路径访问(读)",
+      "open 的路径字面量指向凭据/私密档案类位置"
+    ],
+    "SEC-014W": [
+      "high",
+      "敏感路径访问(写)",
+      "以写模式 open 凭据/私密档案类路径"
+    ]
+  },
+  "regex_rules": [
+    [
+      "SEC-001-R",
+      "high",
+      "\\beval\\s*\\(|\\bexec\\s*\\(",
+      "正则命中动态执行"
+    ],
+    [
+      "SEC-002-R",
+      "high",
+      "\\bos\\.system\\s*\\(|\\bos\\.popen\\s*\\(",
+      "正则命中 shell 执行"
+    ],
+    [
+      "SEC-005-R",
+      "medium",
+      "\\b(curl|wget|Invoke-WebRequest|fetch)\\b",
+      "正则命中网络请求"
+    ],
+    [
+      "SEC-006-R",
+      "high",
+      "(?i)(api[_-]?key|secret|token|password)\\s*[:=]\\s*[\\\"'][^\\\"']{8,}",
+      "正则命中疑似凭据"
+    ],
+    [
+      "SEC-007-R",
+      "high",
+      "rm\\s+-rf|del\\s+/[sq]|Remove-Item\\s+-Recurse",
+      "正则命中破坏性删除"
+    ],
+    [
+      "SEC-008-R",
+      "high",
+      "ctypes\\.(CDLL|windll|cdll)|Library\\.Load",
+      "正则命中原生加载"
+    ]
+  ],
+  "cred_words_regex": "(?i)(api[_-]?key|secret|token|password|passwd|credential|access[_-]?key)",
+  "net_modules": [
+    "aiohttp",
+    "ftplib",
+    "http.client",
+    "httpx",
+    "paramiko",
+    "requests",
+    "smtplib",
+    "socket",
+    "telnetlib",
+    "urllib",
+    "urllib3",
+    "websocket"
+  ],
+  "destructive": [
+    "os.remove",
+    "os.removedirs",
+    "os.rmdir",
+    "os.unlink",
+    "shutil.rmtree"
+  ],
+  "serial_unsafe": [
+    "dill.loads",
+    "jsonpickle.decode",
+    "marshal.loads",
+    "pickle.load",
+    "pickle.loads"
+  ],
+  "sensitive_path_hints": [
+    ".ssh",
+    "id_rsa",
+    "id_ed25519",
+    ".aws",
+    ".netrc",
+    ".npmrc",
+    ".env",
+    "credential",
+    ".git-credentials",
+    ".kube",
+    "user.md",
+    "memory.md",
+    "persona.md",
+    "agent-rules",
+    ".workbuddy/memory"
+  ],
+  "subproc_mods": [
+    "os.execv",
+    "os.popen",
+    "os.spawnl",
+    "os.system",
+    "pty.spawn",
+    "subprocess"
+  ],
+  "syspath_hints": [
+    "expanduser",
+    "getenv",
+    "SystemRoot",
+    "winreg",
+    "APPDATA",
+    "LOCALAPPDATA"
+  ]
+}
